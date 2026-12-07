@@ -49,7 +49,7 @@
     "context-menu",
     "menu",
     "material3",
-    "uimenu",
+    "swiftui",
     "fabric"
   ],
   "repository": {
