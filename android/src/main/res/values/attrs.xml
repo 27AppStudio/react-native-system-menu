@@ -1,0 +1,4 @@
+<resources>
+    <!-- Set in Theme.RNContextMenu to replace ThemeOverlay.RNContextMenu.Rows. -->
+    <attr name="rnContextMenuRowsOverlay" format="reference" />
+</resources>
