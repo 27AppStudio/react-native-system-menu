@@ -7,12 +7,14 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3340FF?labelColor=0B0B0F" alt="MIT license"></a>
 </p>
 
-Native context menus for React Native:
+Native context menus for React Native, with the Android menu opening right where the finger is.
 
+Long-press a card and a Material 3 menu appears under the finger, in your app's colors. Other React Native menu libraries drop the menu under the view or use Android's older built-in menu (see [the comparison](#compared-with-other-menu-libraries)). On iOS it's the system menu, so both platforms feel native:
+
+- **Android**: a Material 3 popup (AppCompat `PopupMenu` with Material 3 styles), opened at the finger on a long press, or on a tap for a header menu. Destructive items take your color.
 - **iOS**: SwiftUI's `.contextMenu` around your React views. The card lifts and the menu is the system's own, in Liquid Glass on iOS 26 and later.
-- **Android**: a Material 3 popup (AppCompat `PopupMenu` with Material 3 styles), opened at your finger on a long press, or on a tap for a header menu. Destructive items take your color.
 
-<p align="center"><img src="docs/images/hero.png" width="720" alt="An iPhone showing a travel album lifted with its Liquid Glass menu, next to an Android phone in dark mode showing the Material 3 menu at the finger over the same albums"></p>
+<p align="center"><img src="docs/images/hero.png" width="720" alt="An iPhone showing a travel album lifted with its Liquid Glass menu, next to an Android phone in dark mode showing the Material 3 menu opened at the finger over the same albums"></p>
 
 | iOS 26                                                                                                                                                                                  | iOS 18                                                                                                                                          | Android                                                                                                                                                                         |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
