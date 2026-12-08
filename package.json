@@ -1,6 +1,6 @@
 {
   "name": "@27appstudio/react-native-system-menu",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Native context menus for React Native: Material 3 menus that open at the finger on Android, SwiftUI .contextMenu on iOS.",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
