@@ -11,7 +11,7 @@ Native context menus for React Native, with the Android menu opening right where
 
 Long-press a card and a Material 3 menu appears under the finger, in your app's colors. Other React Native menu libraries drop the menu under the view or use Android's older built-in menu (see [the comparison](#compared-with-other-menu-libraries)). On iOS it's the system menu, so both platforms feel native:
 
-- **Android**: a Material 3 popup (AppCompat `PopupMenu` with Material 3 styles), opened at the finger on a long press, or on a tap for a header menu. Destructive items take your color.
+- **Android**: a Material 3 popup (AppCompat `PopupMenu` with Material 3 styles), opened at the finger on a long press, or on a tap for a header menu. Hold, slide onto an item and release to pick it in one gesture, as on iOS. Or set `androidMenuPosition="view"` to open it under the card, as iOS places its menu. Destructive items take your color.
 - **iOS**: SwiftUI's `.contextMenu` around your React views. The card lifts and the menu is the system's own, in Liquid Glass on iOS 26 and later.
 
 | iOS 26                                                                                                                                                                                  | iOS 18                                                                                                                                          | Android                                                                                                                                                                         |
@@ -90,13 +90,14 @@ React Native then drops a press held longer than 250ms, so Detox sees the menu a
 
 ## API
 
-| Prop                      |                                                                                                                 |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `actions`                 | The menu, in order. Each has an `id`, a `title`, and optionally `systemImage`, `androidIcon` and `destructive`. |
-| `onActionPress`           | Called with `{ nativeEvent: { id } }`, the `id` of the item picked.                                             |
-| `androidTrigger`          | `'longPress'` (default) or `'tap'`, for a menu behind a button.                                                 |
-| `androidDestructiveColor` | Android: the title and icon of destructive items. iOS always uses its system red.                               |
-| `iosPreviewCornerRadius`  | iOS: the corner radius of the lifted card, usually your view's own. Defaults to `0`.                            |
+| Prop                      |                                                                                                                                                                                                                                         |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `actions`                 | The menu, in order. Each has an `id`, a `title`, and optionally `systemImage`, `androidIcon` and `destructive`.                                                                                                                         |
+| `onActionPress`           | Called with `{ nativeEvent: { id } }`, the `id` of the item picked.                                                                                                                                                                     |
+| `androidTrigger`          | `'longPress'` (default) or `'tap'`, for a menu behind a button.                                                                                                                                                                         |
+| `androidDestructiveColor` | Android: the title and icon of destructive items. iOS always uses its system red.                                                                                                                                                       |
+| `androidMenuPosition`     | Android: `'touch'` (default) opens the menu at the finger. `'view'` opens it under the view, flush with its outer edge, and above it when there's no room below, as on iOS. A `'tap'` header menu with `'view'` drops under its button. |
+| `iosPreviewCornerRadius`  | iOS: the corner radius of the lifted card, usually your view's own. Defaults to `0`.                                                                                                                                                    |
 
 `systemImage` is an SF Symbol name. `androidIcon` is the name of a drawable in your app's resources.
 

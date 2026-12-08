@@ -1,4 +1,13 @@
 <resources>
     <!-- Apps restyle the menu by redefining this theme. -->
     <style name="Theme.RNContextMenu" parent="Theme.Material3.DayNight.NoActionBar" />
+
+    <!--
+      androidMenuPosition="view". The app's context menu style is applied to the theme
+      first, so this style only needs what differs: the menu doesn't cover its anchor.
+    -->
+    <style name="Widget.RNContextMenu.PopupMenu.UnderView" parent="">
+        <item name="android:overlapAnchor">false</item>
+        <item name="overlapAnchor">false</item>
+    </style>
 </resources>

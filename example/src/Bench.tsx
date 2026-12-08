@@ -51,6 +51,7 @@ export function Bench({
   const [masked, setMasked] = useState(true);
   const [removeSoon, setRemoveSoon] = useState(false);
   const [modal, setModal] = useState(false);
+  const [position, setPosition] = useState<'touch' | 'view'>('touch');
 
   const header = (
     <ContextMenu
@@ -59,6 +60,7 @@ export function Bench({
       accessible
       actions={actions}
       androidDestructiveColor="#FF3B30"
+      androidMenuPosition={position}
       androidTrigger="tap"
       onActionPress={(e) => setLast(`header:${e.nativeEvent.id}`)}
       style={styles.more}
@@ -72,6 +74,7 @@ export function Bench({
     <ContextMenu
       actions={actions}
       androidDestructiveColor="#FF3B30"
+      androidMenuPosition={position}
       iosPreviewCornerRadius={masked ? 24 : 0}
       key={name}
       onActionPress={(e) => {
@@ -115,6 +118,10 @@ export function Bench({
     [masked ? 'mask on' : 'mask off', () => setMasked((v) => !v)],
     [removeSoon ? 'unmount on' : 'unmount off', () => setRemoveSoon((v) => !v)],
     ['modal', () => setModal(true)],
+    [
+      position === 'touch' ? 'at touch' : 'under view',
+      () => setPosition((v) => (v === 'touch' ? 'view' : 'touch')),
+    ],
   ] as const;
 
   return (

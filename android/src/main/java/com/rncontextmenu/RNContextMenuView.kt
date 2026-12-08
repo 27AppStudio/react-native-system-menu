@@ -16,6 +16,7 @@ class RNContextMenuView(private val reactContext: ThemedReactContext) : ReactVie
   internal var actions: List<MenuAction> = emptyList()
   internal var opensOnTap = false
   internal var destructiveColor: Int? = null
+  internal var opensUnderView = false
 
   private var popup: MenuPopup? = null
   private var ownsGesture = false
@@ -140,7 +141,8 @@ class RNContextMenuView(private val reactContext: ThemedReactContext) : ReactVie
     val activity = reactContext.currentActivity ?: return false
     dismissMenu()
     val menu = MenuPopup(this, actions, destructiveColor, ::emitAction)
-    if (!menu.show(activity, x, y)) return false
+    val shown = if (opensUnderView) menu.showUnderHost(activity) else menu.show(activity, x, y)
+    if (!shown) return false
     popup = menu
     return true
   }
