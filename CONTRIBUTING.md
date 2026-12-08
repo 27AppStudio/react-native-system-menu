@@ -67,7 +67,7 @@ To fix formatting errors, run the following:
 yarn lint --fix
 ```
 
-The Android module has instrumented tests (`android/src/androidTest`) that open real Material 3 dialogs and press their buttons. Start an emulator or connect a device, then run:
+The Android module has instrumented tests (`android/src/androidTest`) that open the real Material 3 popup: item order, the picked id, destructive colors, the anchor at the touch point and its removal on dismiss, and both night modes. Start an emulator or connect a device, then run:
 
 ```sh
 yarn test:android

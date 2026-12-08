@@ -1,4 +1,11 @@
-# @27appstudio/react-native-system-menu
+<h1><img src="docs/images/banner.svg" width="100%" alt="@27appstudio/react-native-system-menu by 27AppStudio"></h1>
+
+<p>
+  <a href="https://www.npmjs.com/package/@27appstudio/react-native-system-menu"><img src="https://img.shields.io/npm/v/@27appstudio/react-native-system-menu?label=npm&labelColor=0B0B0F&color=3340FF" alt="npm version"></a>
+  <a href="https://github.com/27AppStudio/react-native-system-menu/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/27AppStudio/react-native-system-menu/ci.yml?branch=main&label=ci&labelColor=0B0B0F" alt="CI status"></a>
+  <a href="#installation"><img src="https://img.shields.io/badge/platforms-iOS%20%7C%20Android-3340FF?labelColor=0B0B0F" alt="Platforms: iOS and Android"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3340FF?labelColor=0B0B0F" alt="MIT license"></a>
+</p>
 
 Native context menus for React Native:
 
@@ -6,6 +13,8 @@ Native context menus for React Native:
 - **Android**: a Material 3 popup (AppCompat `PopupMenu` with Material 3 styles), opened at your finger on a long press, or on a tap for a header menu. Destructive items take your color.
 
 It's a Fabric component: no Expo modules, no config plugin.
+
+Built for [Splitify](https://splitify.cc).
 
 ## Installation
 
