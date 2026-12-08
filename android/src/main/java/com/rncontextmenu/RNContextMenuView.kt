@@ -5,6 +5,7 @@ import android.view.GestureDetector
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.uimanager.UIManagerHelper
 import com.facebook.react.uimanager.events.NativeGestureUtil
@@ -18,6 +19,12 @@ class RNContextMenuView(private val reactContext: ThemedReactContext) : ReactVie
 
   private var popup: MenuPopup? = null
   private var ownsGesture = false
+  private var pressX = 0f
+  private var pressY = 0f
+  private var sliding = false
+  // Twice the touch slop: the first row starts a few dp under the finger, and a finger
+  // settling before it lifts mustn't pick it.
+  private val slideSlop = 2 * ViewConfiguration.get(reactContext).scaledTouchSlop
   private var longClickTarget: WeakReference<View>? = null
 
   private val detector =
@@ -41,6 +48,8 @@ class RNContextMenuView(private val reactContext: ThemedReactContext) : ReactVie
         override fun onLongPress(e: MotionEvent) {
           if (opensOnTap || !showMenu(e.x, e.y)) return
           takeGesture(e)
+          pressX = e.x
+          pressY = e.y
           performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         }
       },
@@ -49,13 +58,28 @@ class RNContextMenuView(private val reactContext: ThemedReactContext) : ReactVie
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
     detector.onTouchEvent(event)
     val handled = super.dispatchTouchEvent(event)
+    if (ownsGesture) slide(event)
     if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
       if (ownsGesture) {
         ownsGesture = false
+        sliding = false
         NativeGestureUtil.notifyNativeGestureEnded(this, event)
       }
     }
     return handled
+  }
+
+  // Hold, slide, release: once the finger has moved away from the point where the menu opened,
+  // the rest of the press goes to the menu. Lifting in place leaves it open for a tap.
+  private fun slide(event: MotionEvent) {
+    if (!sliding) {
+      if (event.actionMasked != MotionEvent.ACTION_MOVE) return
+      val dx = event.x - pressX
+      val dy = event.y - pressY
+      if (dx * dx + dy * dy <= slideSlop * slideSlop) return
+      sliding = true
+    }
+    popup?.forward(event)
   }
 
   // Tells JS the press is cancelled, so releasing doesn't also press the child.

@@ -121,6 +121,18 @@ Menus are built with the `Theme.RNContextMenu` style, a plain `Theme.Material3.D
 
 Menu rows read the un-prefixed `textAppearanceLargePopupMenu`, not the `android:` attribute.
 
+The library then applies `ThemeOverlay.RNContextMenu.Rows` on top: each row draws its own pressed state, so the row under the finger highlights when you hold, slide and release. To change the row background or the list selector, point `rnContextMenuRowsOverlay` at your own overlay, with the library's as its parent:
+
+```xml
+<style name="Theme.RNContextMenu" parent="Theme.Material3.DayNight.NoActionBar">
+    <item name="rnContextMenuRowsOverlay">@style/AppMenuRows</item>
+</style>
+
+<style name="AppMenuRows" parent="ThemeOverlay.RNContextMenu.Rows">
+    <item name="android:itemBackground">@drawable/menu_row_background</item>
+</style>
+```
+
 ## Testing with Detox
 
 Long-press the `ContextMenu` (or the child), then tap the item by text:

@@ -1,0 +1,19 @@
+<resources>
+    <!--
+      Applied over Theme.RNContextMenu, so it holds when an app redefines that theme. An
+      app replaces it by setting rnContextMenuRowsOverlay there, to a style whose parent
+      is this one.
+      A row reached by sliding (hold, slide, release) turns pressed before the list's
+      selector has a size, and the selector's ripple then draws nothing (seen on API 36).
+      Each row's own background has its size already, so rows draw their press and the
+      list selector only draws focus and hover.
+    -->
+    <style name="ThemeOverlay.RNContextMenu.Rows" parent="">
+        <item name="android:itemBackground">?attr/selectableItemBackground</item>
+        <item name="dropDownListViewStyle">@style/Widget.RNContextMenu.ListView</item>
+    </style>
+
+    <style name="Widget.RNContextMenu.ListView" parent="Widget.AppCompat.ListView.DropDown">
+        <item name="android:listSelector">@drawable/rn_context_menu_list_selector</item>
+    </style>
+</resources>
