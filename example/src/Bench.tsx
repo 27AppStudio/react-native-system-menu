@@ -36,7 +36,13 @@ const initialCards = () =>
   Array.from({ length: 24 }, (_, i) => `Card ${i + 1}`);
 
 // The spike's test bench: every event is counted, so a press that leaks through shows.
-export function Bench({ onOpenStack }: { onOpenStack: () => void }) {
+export function Bench({
+  onOpenShowcase,
+  onOpenStack,
+}: {
+  onOpenShowcase: () => void;
+  onOpenStack: () => void;
+}) {
   const dark = useColorScheme() === 'dark';
   const styles = createStyles(dark);
   const [cards, setCards] = useState(initialCards);
@@ -119,6 +125,9 @@ export function Bench({ onOpenStack }: { onOpenStack: () => void }) {
         </Text>
         <Pressable onPress={onOpenStack} testID="open-stack">
           <Text style={styles.toggleText}>stack</Text>
+        </Pressable>
+        <Pressable onPress={onOpenShowcase} testID="showcase-albums">
+          <Text style={styles.toggleText}>showcase</Text>
         </Pressable>
         {header}
       </View>
