@@ -11,7 +11,7 @@ Native context menus for React Native, with the Android menu opening right where
 
 Long-press a card and a Material 3 menu appears under the finger, in your app's colors. Other React Native menu libraries drop the menu under the view or use Android's older built-in menu (see [the comparison](#compared-with-other-menu-libraries)). On iOS it's the system menu, so both platforms feel native:
 
-- **Android**: a Material 3 popup (AppCompat `PopupMenu` with Material 3 styles), opened at the finger on a long press, or on a tap for a header menu. Destructive items take your color.
+- **Android**: a Material 3 popup (AppCompat `PopupMenu` with Material 3 styles), opened at the finger on a long press, or on a tap for a header menu. Hold, slide onto an item and release to pick it in one gesture, as on iOS. Or set `androidMenuPosition="view"` to open it under the card, as iOS places its menu. Destructive items take your color.
 - **iOS**: SwiftUI's `.contextMenu` around your React views. The card lifts and the menu is the system's own, in Liquid Glass on iOS 26 and later.
 
 | iOS 26                                                                                                                                                                                  | iOS 18                                                                                                                                          | Android                                                                                                                                                                         |
@@ -90,13 +90,14 @@ React Native then drops a press held longer than 250ms, so Detox sees the menu a
 
 ## API
 
-| Prop                      |                                                                                                                 |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `actions`                 | The menu, in order. Each has an `id`, a `title`, and optionally `systemImage`, `androidIcon` and `destructive`. |
-| `onActionPress`           | Called with `{ nativeEvent: { id } }`, the `id` of the item picked.                                             |
-| `androidTrigger`          | `'longPress'` (default) or `'tap'`, for a menu behind a button.                                                 |
-| `androidDestructiveColor` | Android: the title and icon of destructive items. iOS always uses its system red.                               |
-| `iosPreviewCornerRadius`  | iOS: the corner radius of the lifted card, usually your view's own. Defaults to `0`.                            |
+| Prop                      |                                                                                                                                                                                                                                         |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `actions`                 | The menu, in order. Each has an `id`, a `title`, and optionally `systemImage`, `androidIcon` and `destructive`.                                                                                                                         |
+| `onActionPress`           | Called with `{ nativeEvent: { id } }`, the `id` of the item picked.                                                                                                                                                                     |
+| `androidTrigger`          | `'longPress'` (default) or `'tap'`, for a menu behind a button.                                                                                                                                                                         |
+| `androidDestructiveColor` | Android: the title and icon of destructive items. iOS always uses its system red.                                                                                                                                                       |
+| `androidMenuPosition`     | Android: `'touch'` (default) opens the menu at the finger. `'view'` opens it under the view, flush with its outer edge, and above it when there's no room below, as on iOS. A `'tap'` header menu with `'view'` drops under its button. |
+| `iosPreviewCornerRadius`  | iOS: the corner radius of the lifted card, usually your view's own. Defaults to `0`.                                                                                                                                                    |
 
 `systemImage` is an SF Symbol name. `androidIcon` is the name of a drawable in your app's resources.
 
@@ -154,15 +155,16 @@ While the iOS menu animates in, an item can show as two or three labels stacked 
 
 Checked against each library's published source in December 2026: [`@expo/ui`](https://docs.expo.dev/versions/latest/sdk/ui/) 58.1.0, [`@react-native-menu/menu`](https://github.com/react-native-menu/menu) 2.4.0, [`react-native-context-menu-view`](https://github.com/mpiannucci/react-native-context-menu-view) 1.21.0.
 
-|                             | system-menu                            | `@expo/ui`                                                                 | `@react-native-menu/menu`                                           | `react-native-context-menu-view`                                  |
-| --------------------------- | -------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Needs Expo                  | No                                     | Yes: the `expo` package and Expo modules                                   | No                                                                  | No                                                                |
-| Components                  | One `ContextMenu` for both platforms   | Two trees: SwiftUI `ContextMenu` on iOS, Compose `DropdownMenu` on Android | One `MenuView`                                                      | One `ContextMenu`                                                 |
-| iOS menu                    | SwiftUI `.contextMenu`                 | SwiftUI `ContextMenu`                                                      | `UIMenu` on a button, or a `UIContextMenuInteraction` on long press | `UIContextMenuInteraction`                                        |
-| Android menu                | Material 3 popup (Material Components) | Compose Material 3 dropdown                                                | Framework `android.widget.PopupMenu`                                | Framework floating context menu                                   |
-| Android position            | At the finger, on long press or tap    | Under its anchor, opened by an `expanded` state you manage                 | Under the view, left or right aligned                               | At the finger, on long press, or on a tap with `dropdownMenuMode` |
-| New Architecture on Android | Fabric component from codegen          | Expo modules                                                               | `requireNativeComponent` (the legacy interop layer)                 | `requireNativeComponent` (the legacy interop layer)               |
-| Lifted card radius on iOS   | `iosPreviewCornerRadius`               | Custom `Preview` view                                                      | Not configurable                                                    | `borderRadius`                                                    |
+|                                 | system-menu                                                                            | `@expo/ui`                                                                  | `@react-native-menu/menu`                                           | `react-native-context-menu-view`                                  |
+| ------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Needs Expo                      | No                                                                                     | Yes: the `expo` package and Expo modules                                    | No                                                                  | No                                                                |
+| Components                      | One `ContextMenu` for both platforms                                                   | Two trees: SwiftUI `ContextMenu` on iOS, Compose `DropdownMenu` on Android  | One `MenuView`                                                      | One `ContextMenu`                                                 |
+| iOS menu                        | SwiftUI `.contextMenu`                                                                 | SwiftUI `ContextMenu`                                                       | `UIMenu` on a button, or a `UIContextMenuInteraction` on long press | `UIContextMenuInteraction`                                        |
+| Android menu                    | Material 3 popup (Material Components)                                                 | Compose Material 3 dropdown                                                 | Framework `android.widget.PopupMenu`                                | Framework floating context menu                                   |
+| Android position                | At the finger (default), or under the view as on iOS with `androidMenuPosition="view"` | Under its anchor, opened by an `expanded` state you manage                  | Under the view, left or right aligned                               | At the finger, on long press, or on a tap with `dropdownMenuMode` |
+| Hold, slide, release on Android | Yes: the row under the finger highlights, lifting picks it                             | No: Compose's `DropdownMenu` (material3 1.5.0-beta01) has no drag-to-select | No                                                                  | No                                                                |
+| New Architecture on Android     | Fabric component from codegen                                                          | Expo modules                                                                | `requireNativeComponent` (the legacy interop layer)                 | `requireNativeComponent` (the legacy interop layer)               |
+| Lifted card radius on iOS       | `iosPreviewCornerRadius`                                                               | Custom `Preview` view                                                       | Not configurable                                                    | `borderRadius`                                                    |
 
 What it does not have:
 
@@ -170,7 +172,7 @@ What it does not have:
 - **Material 3 Expressive menus on Android.** They exist only in Compose Material 3 1.5, which needs compileSdk 37 and AGP 9.1; React Native 0.84 builds with 36 and 8.12. `@expo/ui` gets them through Compose.
 - **Old React Native.** It needs 0.84+ with the New Architecture. `react-native-context-menu-view` and `@react-native-menu/menu` also run on the old one.
 
-Pick it for a bare React Native app where long-pressing a card should feel like the system on both platforms: the iOS lift and Liquid Glass, and on Android a Material 3 menu where the finger is, styled with your app's colors.
+Pick it for a bare React Native app where long-pressing a card should feel like the system on both platforms: the iOS lift and Liquid Glass, and on Android a Material 3 menu where the finger is or under the card, picked in one gesture, styled with your app's colors.
 
 ## Contributing
 

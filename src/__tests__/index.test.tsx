@@ -14,6 +14,7 @@ describe('ContextMenu', () => {
       <ContextMenu
         actions={actions}
         androidDestructiveColor="#FF3B30"
+        androidMenuPosition="view"
         androidTrigger="tap"
         iosPreviewCornerRadius={24}
         testID="menu"
@@ -26,6 +27,7 @@ describe('ContextMenu', () => {
     expect(menu.type).toBe('RNContextMenu');
     expect(menu.props.actions).toEqual(actions);
     expect(menu.props.androidTrigger).toBe('tap');
+    expect(menu.props.androidMenuPosition).toBe('view');
     expect(menu.props.iosPreviewCornerRadius).toBe(24);
     expect(screen.getByText('Card')).toBeTruthy();
   });

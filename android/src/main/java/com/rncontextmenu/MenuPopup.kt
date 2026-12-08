@@ -57,12 +57,55 @@ internal class MenuPopup(
   fun show(activity: Context, x: Float, y: Float): Boolean {
     // The host's own window, which differs from the activity's inside a Modal.
     val content = host.rootView.findViewById<FrameLayout>(android.R.id.content) ?: return false
+    val context = menuContext(activity)
+    // As tall as the host, so the menu flips above it near the bottom of the screen.
+    val anchor = addAnchor(content, x.toInt(), (y + backgroundPadding(context).top).toInt(), 1, host.height)
+    // androidx reads popupMenuStyle by default, which doesn't overlap its anchor.
+    val popup = DragPopupMenu(context, anchor, Gravity.NO_GRAVITY, android.R.attr.contextPopupMenuStyle, 0)
+    return open(context, popup)
+  }
+
+  /**
+   * Opens under the host, as iOS places its menu: a small gap below it, or above it when
+   * there is no room, and flush with the host's edge on the side of the window it is on.
+   */
+  fun showUnderHost(activity: Context): Boolean {
+    val content = host.rootView.findViewById<FrameLayout>(android.R.id.content) ?: return false
+    val context = menuContext(activity)
+    // The app's context menu style, as theme values, under a style that only stops the
+    // menu covering its anchor. A style's own values would win over the theme's.
+    contextMenuStyle(context)?.let { context.theme.applyStyle(it, true) }
+
+    // The host grown by the gap, moved down by the background's top padding: the popup
+    // pulls itself up by that much, below its anchor and above it alike.
+    val gap = (GAP_DP * host.resources.displayMetrics.density).toInt()
+    val anchor = addAnchor(content, 0, backgroundPadding(context).top - gap, host.width, host.height + 2 * gap)
+
+    val hostAt = IntArray(2).also(host::getLocationInWindow)
+    val inStartHalf =
+      if (host.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+        hostAt[0] + host.width / 2 >= content.width / 2
+      } else {
+        hostAt[0] + host.width / 2 < content.width / 2
+      }
+    val gravity = if (inStartHalf) Gravity.START else Gravity.END
+    val popup = DragPopupMenu(context, anchor, gravity, 0, R.style.Widget_RNContextMenu_PopupMenu_UnderView)
+    return open(context, popup)
+  }
+
+  private fun menuContext(activity: Context): Context {
     val context = ContextThemeWrapper(activity, R.style.Theme_RNContextMenu)
     context.theme.applyStyle(rowsOverlay(context), true)
+    return context
+  }
 
-    val anchor = addAnchor(content, x, y + backgroundTopPadding(context))
-    // androidx reads popupMenuStyle by default, which doesn't overlap its anchor.
-    val popup = DragPopupMenu(context, anchor, Gravity.NO_GRAVITY, android.R.attr.contextPopupMenuStyle)
+  private fun contextMenuStyle(context: Context): Int? {
+    val value = TypedValue()
+    val set = context.theme.resolveAttribute(android.R.attr.contextPopupMenuStyle, value, true)
+    return value.resourceId.takeIf { set && it != 0 }
+  }
+
+  private fun open(context: Context, popup: DragPopupMenu): Boolean {
     popup.setForceShowIcon(true)
 
     actions.forEachIndexed { index, action ->
@@ -167,9 +210,9 @@ internal class MenuPopup(
     return if (set && value.resourceId != 0) value.resourceId else R.style.ThemeOverlay_RNContextMenu_Rows
   }
 
-  // The popup pulls itself up by its background's padding, to line its first row up with
-  // the anchor. Pushing the anchor down by as much puts the menu's own corner at the touch.
-  private fun backgroundTopPadding(context: Context): Int {
+  // The popup pulls itself up by its background's top padding, to line its first row up
+  // with the anchor. Moving the anchor down by as much puts the menu's own corner there.
+  private fun backgroundPadding(context: Context): Rect {
     val style =
       context.obtainStyledAttributes(
         null,
@@ -180,31 +223,32 @@ internal class MenuPopup(
     val padding = Rect()
     style.getDrawable(0)?.getPadding(padding)
     style.recycle()
-    return padding.top
+    return padding
   }
 
-  // Outside Fabric's tree, which mounts children by index. As tall as the host, so the
-  // menu flips above it near the bottom of the screen.
-  private fun addAnchor(content: FrameLayout, x: Float, y: Float): View {
+  // Outside Fabric's tree, which mounts children by index. [left] and [top] are in the
+  // host's coordinates.
+  private fun addAnchor(content: FrameLayout, left: Int, top: Int, width: Int, height: Int): View {
     val hostAt = IntArray(2).also(host::getLocationInWindow)
     val contentAt = IntArray(2).also(content::getLocationInWindow)
-    val left = hostAt[0] - contentAt[0] + x.toInt()
-    val top = hostAt[1] - contentAt[1] + y.toInt()
-    val height = host.height.coerceAtLeast(1)
+    val x = hostAt[0] - contentAt[0] + left
+    val y = hostAt[1] - contentAt[1] + top
+    val w = width.coerceAtLeast(1)
+    val h = height.coerceAtLeast(1)
 
     val view = View(host.context)
     view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     view.layoutDirection = host.layoutDirection
-    val params = FrameLayout.LayoutParams(1, height, Gravity.TOP or Gravity.LEFT)
-    params.leftMargin = left
-    params.topMargin = top
+    val params = FrameLayout.LayoutParams(w, h, Gravity.TOP or Gravity.LEFT)
+    params.leftMargin = x
+    params.topMargin = y
     content.addView(view, params)
     // The popup measures its anchor now, before the next layout pass.
     view.measure(
-      MeasureSpec.makeMeasureSpec(1, MeasureSpec.EXACTLY),
-      MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY),
+      MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY),
+      MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY),
     )
-    view.layout(left, top, left + 1, top + height)
+    view.layout(x, y, x + w, y + h)
     anchor = view
     return view
   }
@@ -220,8 +264,8 @@ internal class MenuPopup(
 // The drag-to-open listener calls dismiss() whenever it stops forwarding. While it's being
 // fed, that call only marks it stopped; picking a row still closes the menu, through the
 // menu's own close path.
-private class DragPopupMenu(context: Context, anchor: View, gravity: Int, styleAttr: Int) :
-  PopupMenu(context, anchor, gravity, styleAttr, 0) {
+private class DragPopupMenu(context: Context, anchor: View, gravity: Int, styleAttr: Int, styleRes: Int) :
+  PopupMenu(context, anchor, gravity, styleAttr, styleRes) {
   var holdOpen = false
   var stopped = false
 
@@ -229,3 +273,5 @@ private class DragPopupMenu(context: Context, anchor: View, gravity: Int, styleA
     if (holdOpen) stopped = true else super.dismiss()
   }
 }
+
+private const val GAP_DP = 8

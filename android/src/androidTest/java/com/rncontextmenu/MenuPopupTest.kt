@@ -2,7 +2,9 @@ package com.rncontextmenu
 
 import android.graphics.Color
 import android.text.Spanned
+import android.os.SystemClock
 import android.text.style.ForegroundColorSpan
+import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -120,10 +122,132 @@ class MenuPopupTest {
     }
   }
 
+  @Test
+  fun picksTheRowTheFingerSlidesOntoAndLiftsFrom() {
+    show()
+    val edit = rowCentre("Edit")
+    slide(MotionEvent.ACTION_MOVE, edit)
+    slide(MotionEvent.ACTION_UP, edit)
+    assertEquals(listOf("edit"), picked)
+  }
+
+  @Test
+  fun staysOpenWhenTheFingerLiftsOffTheRows() {
+    show()
+    val edit = rowCentre("Edit")
+    val away = floatArrayOf(edit[0], edit[1] + 2000f)
+    slide(MotionEvent.ACTION_MOVE, edit)
+    slide(MotionEvent.ACTION_MOVE, away)
+    slide(MotionEvent.ACTION_UP, away)
+    assertTrue(picked.isEmpty())
+    onView(withText("Edit")).inRoot(isPlatformPopup()).check(matches(isDisplayed()))
+  }
+
+  @Test
+  fun opensUnderTheCardFlushWithItsStart() {
+    showUnder { it.card }
+    val (menu, card) = bounds { it.card }
+    assertNear("top", menu[1], card[3] + gap())
+    assertNear("left", menu[0], card[0])
+  }
+
+  @Test
+  fun opensFlushWithTheEndOfACardOnTheRight() {
+    showUnder { it.rightCard }
+    val (menu, card) = bounds { it.rightCard }
+    assertNear("top", menu[1], card[3] + gap())
+    assertNear("right", menu[2], card[2])
+  }
+
+  @Test
+  fun opensAboveACardWithNoRoomBelow() {
+    showUnder { it.bottomCard }
+    val (menu, card) = bounds { it.bottomCard }
+    assertNear("bottom", menu[3], card[1] - gap())
+    assertNear("left", menu[0], card[0])
+  }
+
+  @Test
+  fun keepsToTheCardsOuterEdgeRightToLeft() {
+    scenario.onActivity { it.card.layoutDirection = View.LAYOUT_DIRECTION_RTL }
+    showUnder { it.card }
+    val (menu, card) = bounds { it.card }
+    assertNear("left", menu[0], card[0])
+  }
+
   private fun show(x: Float = 20f, y: Float = 20f, destructiveColor: Int? = null) {
     scenario.onActivity { activity ->
       popup = MenuPopup(activity.card, actions, destructiveColor) { picked += it }
       assertTrue(popup!!.show(activity, x, y))
+    }
+    settle()
+  }
+
+  private fun showUnder(host: (TestActivity) -> View) {
+    scenario.onActivity { activity ->
+      popup = MenuPopup(host(activity), actions, null) { picked += it }
+      assertTrue(popup!!.showUnderHost(activity))
+    }
+    settle()
+  }
+
+  // Espresso doesn't wait for the popup's enter animation, and clicks refuse a row that
+  // is still growing in. Emulators keep animations on.
+  private fun settle() {
+    idle()
+    SystemClock.sleep(500)
+    idle()
+  }
+
+  // The menu's visible surface and the host, as left, top, right, bottom on screen.
+  private fun bounds(host: (TestActivity) -> View): Pair<IntArray, IntArray> {
+    var menu = IntArray(4)
+    onView(withText("Invite")).inRoot(isPlatformPopup()).check { view, _ -> menu = surface(view) }
+    val card = IntArray(4)
+    scenario.onActivity { activity ->
+      val view = host(activity)
+      val at = IntArray(2).also(view::getLocationOnScreen)
+      card[0] = at[0]
+      card[1] = at[1]
+      card[2] = at[0] + view.width
+      card[3] = at[1] + view.height
+    }
+    return menu to card
+  }
+
+  // The popup window's root. Its children can report stale screen positions right after
+  // the window is placed; the root's is the window's.
+  private fun surface(inside: View): IntArray {
+    val root = inside.rootView
+    val at = IntArray(2).also(root::getLocationOnScreen)
+    return intArrayOf(at[0], at[1], at[0] + root.width, at[1] + root.height)
+  }
+
+  private fun gap() = (8 * InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density).toInt()
+
+  private fun assertNear(edge: String, actual: Int, expected: Int) =
+    assertTrue("$edge $actual vs $expected", Math.abs(actual - expected) <= 4)
+
+  // The centre of a row, in the card's coordinates.
+  private fun rowCentre(title: String): FloatArray {
+    var centre = FloatArray(2)
+    onView(withText(title)).inRoot(isPlatformPopup()).check { view, _ ->
+      var row = view
+      while (row.parent !is android.widget.ListView) row = row.parent as View
+      val at = IntArray(2).also(row::getLocationOnScreen)
+      centre = floatArrayOf(at[0] + row.width / 2f, at[1] + row.height / 2f)
+    }
+    val card = IntArray(2)
+    scenario.onActivity { it.card.getLocationOnScreen(card) }
+    return floatArrayOf(centre[0] - card[0], centre[1] - card[1])
+  }
+
+  private fun slide(action: Int, at: FloatArray) {
+    scenario.onActivity {
+      val now = SystemClock.uptimeMillis()
+      val event = MotionEvent.obtain(now, now, action, at[0], at[1], 0)
+      popup!!.forward(event)
+      event.recycle()
     }
     idle()
   }

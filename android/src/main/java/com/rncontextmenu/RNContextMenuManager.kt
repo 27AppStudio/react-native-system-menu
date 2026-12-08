@@ -33,6 +33,10 @@ class RNContextMenuManager :
     view.destructiveColor = value
   }
 
+  override fun setAndroidMenuPosition(view: RNContextMenuView, value: String?) {
+    view.opensUnderView = value == "view"
+  }
+
   override fun setIosPreviewCornerRadius(view: RNContextMenuView, value: Float) = Unit
 
   override fun onDropViewInstance(view: RNContextMenuView) {
